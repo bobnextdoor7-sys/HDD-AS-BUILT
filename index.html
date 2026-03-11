@@ -1,0 +1,2424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ZUCS HDD As-Built Profile Maker</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js"></script>
+<style>
+/* ════════════════════════════════════════════
+   ZUCS HDD As-Built Profile Maker — Main Stylesheet
+   ════════════════════════════════════════════ */
+
+:root {
+  --primary:       #1a6fc4;
+  --primary-dark:  #135299;
+  --primary-light: #e8f0fb;
+  --accent:        #f59e0b;
+  --success:       #16a34a;
+  --danger:        #dc2626;
+  --danger-light:  #fee2e2;
+  --surface:       #ffffff;
+  --bg:            #f0f4f9;
+  --border:        #d1d9e6;
+  --text:          #1e293b;
+  --text-muted:    #64748b;
+  --text-light:    #94a3b8;
+  --shadow:        0 2px 12px rgba(0,0,0,0.09);
+  --shadow-lg:     0 8px 32px rgba(0,0,0,0.13);
+  --radius:        10px;
+  --radius-sm:     6px;
+  --font:          'Inter', sans-serif;
+  --font-mono:     'Roboto Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ── HEADER ── */
+.app-header {
+  background: linear-gradient(135deg, #0f2d5e 0%, #1a6fc4 100%);
+  color: #fff;
+  padding: 14px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  box-shadow: 0 3px 16px rgba(15,45,94,0.35);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.logo-icon {
+  width: 46px; height: 46px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  background: transparent;
+}
+
+.logo-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.app-header h1 {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+
+.subtitle {
+  font-size: 11.5px;
+  opacity: 0.75;
+  font-weight: 400;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* ── TABS ── */
+.tab-bar {
+  background: var(--surface);
+  border-bottom: 2px solid var(--border);
+  display: flex;
+  gap: 0;
+  padding: 0 20px;
+  overflow-x: auto;
+}
+
+.tab-btn {
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  padding: 13px 22px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  transition: all 0.2s;
+  white-space: nowrap;
+  margin-bottom: -2px;
+}
+
+.tab-btn:hover { color: var(--primary); background: var(--primary-light); }
+
+.tab-btn.active {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+  font-weight: 600;
+}
+
+/* ── MAIN CONTENT ── */
+.main-content {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 24px 20px 60px;
+}
+
+/* ── TAB PANELS ── */
+.tab-panel { display: none; flex-direction: column; gap: 20px; }
+.tab-panel.active { display: flex; }
+
+/* ── CARDS ── */
+.card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 20px;
+  background: linear-gradient(to right, #f8faff, #f0f4fb);
+  border-bottom: 1px solid var(--border);
+  font-weight: 600;
+  font-size: 14px;
+  color: #1e3a5f;
+  flex-wrap: wrap;
+}
+
+.card-header i { color: var(--primary); }
+
+.card-body { padding: 20px; }
+.card-footer {
+  padding: 12px 20px;
+  background: #f8faff;
+  border-top: 1px solid var(--border);
+}
+
+/* ── FORMS ── */
+.project-info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.form-group label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  padding: 8px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font);
+  font-size: 13.5px;
+  color: var(--text);
+  background: #fff;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  outline: none;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(26,111,196,0.12);
+}
+
+/* ── ENTRY / EXIT GRID ── */
+.entry-exit-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.param-group {
+  background: #f8faff;
+  border-radius: var(--radius-sm);
+  padding: 16px;
+  border: 1px solid #dce8f8;
+}
+
+.param-group h4 {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--primary-dark);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.param-group .form-group { margin-bottom: 10px; }
+
+/* ── UNIT TOGGLE ── */
+.unit-toggle {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.toggle-group {
+  display: flex;
+  border: 1.5px solid var(--primary);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.toggle-btn {
+  padding: 5px 14px;
+  border: none;
+  background: transparent;
+  color: var(--primary);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.toggle-btn.active {
+  background: var(--primary);
+  color: #fff;
+}
+
+/* ── BUTTONS ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 18px;
+  border: none;
+  border-radius: 7px;
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(26,111,196,0.3);
+}
+.btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+
+.btn-outline {
+  background: rgba(255,255,255,0.15);
+  color: #fff;
+  border: 1.5px solid rgba(255,255,255,0.4);
+}
+.btn-outline:hover { background: rgba(255,255,255,0.25); }
+
+.btn-success { background: var(--success); color: #fff; }
+.btn-success:hover { background: #15803d; }
+
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-danger:hover { background: #b91c1c; }
+
+.btn-sm { padding: 5px 12px; font-size: 12px; border-radius: 5px; }
+
+.btn-sm.btn-outline {
+  background: transparent;
+  color: var(--primary);
+  border: 1.5px solid var(--primary);
+}
+.btn-sm.btn-outline:hover { background: var(--primary-light); }
+
+.btn-sm.btn-reset-meas {
+  background: transparent;
+  color: #d97706;
+  border: 1.5px solid #d97706;
+}
+.btn-sm.btn-reset-meas:hover { background: #fffbeb; }
+
+.btn-sm.btn-reset-inc {
+  background: transparent;
+  color: #6366f1;
+  border: 1.5px solid #6366f1;
+}
+.btn-sm.btn-reset-inc:hover { background: #eef2ff; }
+
+.btn-sm.btn-reset-azi {
+  background: transparent;
+  color: #0891b2;
+  border: 1.5px solid #0891b2;
+}
+.btn-sm.btn-reset-azi:hover { background: #ecfeff; }
+
+.btn-sm.btn-success { background: var(--success); color: #fff; }
+
+/* ── GENERATE BAR ── */
+.generate-bar {
+  display: flex;
+  justify-content: center;
+  padding: 10px 0;
+}
+
+.btn-generate {
+  background: linear-gradient(135deg, #1a6fc4, #0f4a8a);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  padding: 14px 48px;
+  border-radius: 50px;
+  box-shadow: 0 6px 24px rgba(26,111,196,0.4);
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-generate:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 32px rgba(26,111,196,0.5);
+}
+
+/* ── TABLE ACTIONS ── */
+.table-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chart-actions { margin-left: auto; }
+
+/* ── SURVEY TABLE ── */
+.table-wrapper { overflow-x: auto; }
+
+.survey-table, .data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.survey-table th, .data-table th {
+  background: #1a3a5f;
+  color: #e8f0fb;
+  padding: 10px 12px;
+  text-align: center;
+  font-weight: 600;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.survey-table td, .data-table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid #edf2f8;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.survey-table tbody tr:hover { background: #f0f7ff; }
+.survey-table tbody tr:nth-child(even) { background: #f8faff; }
+.survey-table tbody tr:nth-child(even):hover { background: #e8f0fb; }
+
+.survey-table td input {
+  width: 100%;
+  min-width: 80px;
+  padding: 5px 8px;
+  border: 1.5px solid var(--border);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  text-align: center;
+  background: #fff;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.survey-table td input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px rgba(26,111,196,0.12);
+}
+
+.survey-table td input.notes-input { min-width: 120px; font-family: var(--font); text-align: left; }
+
+.row-num {
+  font-weight: 700;
+  color: var(--primary);
+  font-family: var(--font-mono);
+  min-width: 36px;
+}
+
+/* ── DATA TABLE ── */
+.data-table tbody tr:nth-child(even) { background: #f8faff; }
+.data-table tbody tr:hover { background: #e8f4ff; }
+.data-table td { font-family: var(--font-mono); font-size: 12.5px; }
+
+/* ── SUMMARY STATS ── */
+.summary-stats {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+
+.stat-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.stat-label { color: var(--text-muted); font-weight: 500; }
+.stat-value { font-weight: 700; color: var(--primary-dark); font-family: var(--font-mono); }
+
+/* ── CHART CARD ── */
+.chart-card .card-body { padding: 16px; }
+
+/* ── REPORT ── */
+.report-actions {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.report-container {
+  background: #fff;
+  box-shadow: var(--shadow-lg);
+  border-radius: var(--radius);
+  padding: 40px 48px;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.report-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  border-bottom: 3px solid var(--primary);
+  padding-bottom: 18px;
+  margin-bottom: 24px;
+}
+
+.report-title h2 { font-size: 22px; font-weight: 700; color: #0f2d5e; }
+.report-title p { color: var(--text-muted); font-size: 13px; margin-top: 4px; }
+
+.report-badge {
+  background: #0f2d5e;
+  color: #fff;
+  padding: 8px 18px;
+  border-radius: 8px;
+  text-align: center;
+}
+.report-badge .badge-title { font-size: 10px; opacity: 0.7; text-transform: uppercase; }
+.report-badge .badge-value { font-size: 15px; font-weight: 700; }
+
+.report-info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 32px;
+  margin-bottom: 24px;
+  padding: 18px;
+  background: #f8faff;
+  border-radius: 8px;
+  border: 1px solid #dce8f8;
+}
+
+.report-info-item {
+  display: flex;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.ri-label { font-weight: 600; color: var(--text-muted); min-width: 120px; }
+.ri-value { color: var(--text); font-weight: 500; }
+
+.report-section-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #0f2d5e;
+  border-left: 4px solid var(--primary);
+  padding-left: 10px;
+  margin: 24px 0 12px;
+}
+
+.report-charts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 16px 0;
+}
+
+.report-chart-box {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.report-chart-box h5 {
+  background: #1a3a5f;
+  color: #fff;
+  padding: 8px 14px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.report-chart-box canvas { display: block; width: 100% !important; }
+
+.report-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.report-table th {
+  background: #1a3a5f;
+  color: #fff;
+  padding: 8px 10px;
+  text-align: center;
+  font-weight: 600;
+}
+
+.report-table td {
+  padding: 6px 10px;
+  border-bottom: 1px solid #e8eef8;
+  text-align: center;
+  font-family: var(--font-mono);
+}
+
+.report-table tbody tr:nth-child(even) { background: #f4f8ff; }
+
+.report-footer {
+  margin-top: 32px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 24px;
+}
+
+.sig-block {
+  text-align: center;
+}
+
+.sig-line {
+  border-top: 1px solid #aaa;
+  margin-bottom: 6px;
+  margin-top: 36px;
+}
+
+.sig-label { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed;
+  bottom: 28px;
+  right: 28px;
+  background: #1a3a5f;
+  color: #fff;
+  padding: 12px 22px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 500;
+  box-shadow: 0 6px 24px rgba(0,0,0,0.25);
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.3s, transform 0.3s;
+  z-index: 9999;
+  pointer-events: none;
+}
+
+.toast.show { opacity: 1; transform: translateY(0); }
+.toast.success { background: #15803d; }
+.toast.error   { background: #b91c1c; }
+
+/* ── EMPTY STATE ── */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-muted);
+}
+
+.empty-state i { font-size: 48px; color: var(--border); margin-bottom: 16px; }
+.empty-state p { font-size: 15px; }
+
+/* ── DIFF CELLS ── */
+.diff-pos { color: #16a34a; font-weight: 600; }
+.diff-neg { color: #dc2626; font-weight: 600; }
+
+/* ── SURVEY TABLE — wider inputs for new columns ── */
+.survey-table td input.meas-input {
+  min-width: 72px;
+  background: #fffbf0;
+  border-color: #d97706;
+}
+.survey-table td input.meas-input:focus {
+  border-color: #b45309;
+  box-shadow: 0 0 0 2px rgba(217,119,6,0.15);
+}
+
+/* ── Calculated Depth Cell ── */
+.calc-depth-cell {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #0e7490;
+  background: #ecfeff;
+  min-width: 72px;
+  white-space: nowrap;
+}
+
+/* ── Ground Level Cell ── */
+.ground-lvl-cell {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #16a34a;
+  background: #f0fdf4;
+  min-width: 72px;
+  white-space: nowrap;
+}
+
+/* ── MISC ── */
+.ml-auto { margin-left: auto; }
+.text-center { text-align: center; }
+.mono { font-family: var(--font-mono); }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 768px) {
+  .app-header { padding: 12px 16px; flex-direction: column; align-items: flex-start; gap: 10px; }
+  .header-right { width: 100%; justify-content: flex-end; }
+  .entry-exit-grid { grid-template-columns: 1fr; }
+  .main-content { padding: 16px 12px 40px; }
+  .tab-btn { padding: 11px 14px; font-size: 12.5px; }
+  .report-container { padding: 24px 20px; }
+  .report-info-grid { grid-template-columns: 1fr; }
+  .report-charts { grid-template-columns: 1fr; }
+  .report-footer { grid-template-columns: 1fr; }
+}
+
+/* ══════════════════════════════
+   PRINT STYLES
+   ══════════════════════════════ */
+@media print {
+  .no-print, .app-header, .tab-bar, .generate-bar,
+  .table-actions, .chart-actions, .header-right { display: none !important; }
+
+  body { background: #fff; font-size: 11px; }
+
+  .main-content { padding: 0; max-width: 100%; }
+
+  .tab-panel { display: none !important; }
+  #tab-report { display: flex !important; }
+
+  .report-container {
+    box-shadow: none;
+    padding: 0;
+    border-radius: 0;
+    max-width: 100%;
+  }
+
+  .card { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
+
+  .report-charts { grid-template-columns: 1fr 1fr; }
+
+  .report-chart-box {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .report-chart-box img {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    display: block !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    color-adjust: exact;
+  }
+
+  .report-table {
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+
+  .report-table thead {
+    display: table-header-group;
+  }
+
+  .report-table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  @page { margin: 18mm 15mm; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════ HEADER ══════════════════ -->
+<header class="app-header">
+  <div class="header-left">
+    <div class="logo-icon"><img src="data:image/jpeg;base64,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" alt="ZUCS Logo"/></div>
+    <div>
+      <h1>ZUCS HDD As-Built Profile Maker</h1>
+      <span class="subtitle">ZARI UG Construction · Horizontal Directional Drilling · Survey & Profile Generator</span>
+    </div>
+  </div>
+  <div class="header-right">
+    <button class="btn btn-outline" id="btnLoadSample"><i class="fas fa-flask"></i> Load Sample</button>
+    <button class="btn btn-outline" id="btnClearAll"><i class="fas fa-trash-alt"></i> Clear All</button>
+    <button class="btn btn-primary" id="btnPrint"><i class="fas fa-print"></i> Print Report</button>
+  </div>
+</header>
+
+<!-- ══════════════════ TABS ══════════════════ -->
+<nav class="tab-bar">
+  <button class="tab-btn active" data-tab="input"><i class="fas fa-table"></i> Data Entry</button>
+  <button class="tab-btn" data-tab="profile"><i class="fas fa-chart-line"></i> Vertical Profile</button>
+  <button class="tab-btn" data-tab="planview"><i class="fas fa-map"></i> Plan View</button>
+  <button class="tab-btn" data-tab="report"><i class="fas fa-file-alt"></i> Report</button>
+</nav>
+
+<!-- ══════════════════ MAIN CONTENT ══════════════════ -->
+<main class="main-content">
+
+  <!-- ─────────── TAB: DATA ENTRY ─────────── -->
+  <section class="tab-panel active" id="tab-input">
+
+    <!-- Project Info -->
+    <div class="card">
+      <div class="card-header">
+        <i class="fas fa-info-circle"></i> Project Information
+        <div class="unit-toggle">
+          <label>Units:</label>
+          <div class="toggle-group">
+            <button class="toggle-btn active" id="btnImperial" onclick="setUnits('imperial')">Imperial (ft)</button>
+            <button class="toggle-btn" id="btnMetric" onclick="setUnits('metric')">Metric (m)</button>
+          </div>
+        </div>
+      </div>
+      <div class="card-body project-info-grid">
+        <div class="form-group">
+          <label>Project Name</label>
+          <input type="text" id="projectName" placeholder="e.g. Main St. Crossing"/>
+        </div>
+        <div class="form-group">
+          <label>Contractor</label>
+          <input type="text" id="contractor" placeholder="Company name"/>
+        </div>
+        <div class="form-group">
+          <label>Client / Owner</label>
+          <input type="text" id="client" placeholder="Client name"/>
+        </div>
+        <div class="form-group">
+          <label>Operator / Driller</label>
+          <input type="text" id="operator" placeholder="Operator name"/>
+        </div>
+        <div class="form-group">
+          <label>Drill Date</label>
+          <input type="date" id="drillDate"/>
+        </div>
+        <div class="form-group">
+          <label>Pipe / Product</label>
+          <input type="text" id="pipeDesc" placeholder='e.g. 6" HDPE DR11'/>
+        </div>
+        <div class="form-group">
+          <label>Machine / Rig</label>
+          <input type="text" id="rigModel" placeholder="e.g. Vermeer D24x40 S3"/>
+        </div>
+        <div class="form-group">
+          <label>Job Number</label>
+          <input type="text" id="jobNumber" placeholder="Job / Work Order #"/>
+        </div>
+      </div>
+    </div>
+
+    <!-- Entry / Exit Settings -->
+    <div class="card">
+      <div class="card-header"><i class="fas fa-arrows-alt-h"></i> Entry & Exit Parameters</div>
+      <div class="card-body entry-exit-grid">
+        <div class="param-group">
+          <h4><i class="fas fa-sign-in-alt"></i> Entry Point</h4>
+          <div class="form-group">
+            <label>Entry Angle (°)</label>
+            <input type="number" id="entryAngle" value="12" step="0.1" min="0" max="30"/>
+          </div>
+          <div class="form-group">
+            <label>Easting / X (<span class="unit-label">ft</span>)</label>
+            <input type="number" id="entryX" value="0" step="1"/>
+          </div>
+          <div class="form-group">
+            <label>Northing / Y (<span class="unit-label">ft</span>)</label>
+            <input type="number" id="entryY" value="0" step="1"/>
+          </div>
+        </div>
+        <div class="param-group">
+          <h4><i class="fas fa-sign-out-alt"></i> Exit Point / Bore Settings</h4>
+          <div class="form-group">
+            <label>Exit Angle (°)</label>
+            <input type="number" id="exitAngle" value="10" step="0.1" min="0" max="30"/>
+          </div>
+          <div class="form-group">
+            <label>Rod Length (<span class="unit-label">ft</span>)</label>
+            <input type="number" id="rodLength" value="10" step="0.5" min="1"/>
+          </div>
+          <div class="form-group">
+            <label>Initial Azimuth (°)</label>
+            <input type="number" id="initAzimuth" value="90" step="0.1" min="0" max="360"/>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Rod Survey Table -->
+    <div class="card">
+      <div class="card-header">
+        <i class="fas fa-list-ol"></i> Rod-by-Rod Survey Data
+        <div class="table-actions">
+          <button class="btn btn-sm btn-success" onclick="addRow()"><i class="fas fa-plus"></i> Add Rod</button>
+          <button class="btn btn-sm btn-outline btn-reset-inc" onclick="resetInclination()"><i class="fas fa-eraser"></i> Reset Incl.</button>
+          <button class="btn btn-sm btn-outline btn-reset-azi" onclick="resetAzimuth()"><i class="fas fa-eraser"></i> Reset Azi.</button>
+          <button class="btn btn-sm btn-outline btn-reset-meas" onclick="resetMeasDepth()"><i class="fas fa-eraser"></i> Reset Meas.</button>
+          <button class="btn btn-sm btn-outline" onclick="importCSV()"><i class="fas fa-upload"></i> Import CSV</button>
+          <button class="btn btn-sm btn-outline" onclick="exportCSV()"><i class="fas fa-download"></i> Export CSV</button>
+          <input type="file" id="csvFileInput" accept=".csv" style="display:none" onchange="handleCSVFile(event)"/>
+        </div>
+      </div>
+      <div class="card-body table-wrapper">
+        <table class="survey-table" id="surveyTable">
+          <thead>
+            <tr>
+              <th>Rod #</th>
+              <th>Inclination (°)<br><small>+ = down, − = up</small></th>
+              <th>Azimuth (°)<br><small>0 – 360</small></th>
+              <th>Rod Length (<span class="unit-label">ft</span>)</th>
+              <th>Meas. Depth (<span class="unit-label">ft</span>)<br><small>optional — from surface</small></th>
+              <th>Calc. Depth (<span class="unit-label">ft</span>)<br><small>auto</small></th>
+              <th>Ground Lvl (<span class="unit-label">ft</span>)<br><small>auto</small></th>
+              <th>Notes</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="surveyBody">
+            <!-- rows added by JS -->
+          </tbody>
+        </table>
+      </div>
+      <div class="card-footer">
+        <div class="summary-stats" id="summaryStats"></div>
+      </div>
+    </div>
+
+    <div class="generate-bar">
+      <button class="btn btn-generate" id="btnGenerate" onclick="generateProfile()">
+        <i class="fas fa-cogs"></i> Generate Profile & Charts
+      </button>
+    </div>
+
+  </section>
+
+  <!-- ─────────── TAB: VERTICAL PROFILE ─────────── -->
+  <section class="tab-panel" id="tab-profile">
+    <div class="card chart-card">
+      <div class="card-header">
+        <i class="fas fa-chart-line"></i> Vertical Profile — Side View
+        <div class="chart-actions">
+          <button class="btn btn-sm btn-outline" onclick="downloadChart('profileChart','hdd_vertical_profile')"><i class="fas fa-image"></i> Save PNG</button>
+        </div>
+      </div>
+      <div class="card-body" style="height:520px;">
+        <canvas id="profileChart"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><i class="fas fa-table"></i> Calculated Profile Data</div>
+      <div class="card-body table-wrapper">
+        <table class="data-table" id="profileDataTable">
+          <thead>
+            <tr>
+              <th>Rod #</th>
+              <th>MD (<span class="unit-label">ft</span>)</th>
+              <th>H. Dist (<span class="unit-label">ft</span>)</th>
+              <th>Calc. Depth (<span class="unit-label">ft</span>)</th>
+              <th>Calc. Elev (<span class="unit-label">ft</span>)</th>
+              <th>Incl (°)</th>
+              <th>Azimuth (°)</th>
+              <th>DLS (°/100<span class="unit-label">ft</span>)</th>
+              <th>Meas. Depth (<span class="unit-label">ft</span>)</th>
+              <th>Ground Lvl (<span class="unit-label">ft</span>)</th>
+              <th>Depth Diff (<span class="unit-label">ft</span>)</th>
+            </tr>
+          </thead>
+          <tbody id="profileDataBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────── TAB: PLAN VIEW ─────────── -->
+  <section class="tab-panel" id="tab-planview">
+    <div class="card chart-card">
+      <div class="card-header">
+        <i class="fas fa-map"></i> Plan View — Top-Down Azimuth Track
+        <div class="chart-actions">
+          <button class="btn btn-sm btn-outline" onclick="downloadChart('planChart','hdd_plan_view')"><i class="fas fa-image"></i> Save PNG</button>
+        </div>
+      </div>
+      <div class="card-body" style="height:520px;">
+        <canvas id="planChart"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><i class="fas fa-compass"></i> Azimuth & Deviation Summary</div>
+      <div class="card-body table-wrapper">
+        <table class="data-table" id="planDataTable">
+          <thead>
+            <tr>
+              <th>Rod #</th>
+              <th>Easting (<span class="unit-label">ft</span>)</th>
+              <th>Northing (<span class="unit-label">ft</span>)</th>
+              <th>Azimuth (°)</th>
+              <th>Lateral Deviation (<span class="unit-label">ft</span>)</th>
+            </tr>
+          </thead>
+          <tbody id="planDataBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────── TAB: REPORT ─────────── -->
+  <section class="tab-panel" id="tab-report">
+    <div class="report-actions no-print">
+      <button class="btn btn-primary" onclick="refreshReportCharts(() => setTimeout(() => window.print(), 500))"><i class="fas fa-print"></i> Print / Save PDF</button>
+      <button class="btn btn-outline" onclick="exportFullCSV()"><i class="fas fa-file-csv"></i> Export Full CSV</button>
+    </div>
+    <div class="report-container" id="reportContainer">
+      <!-- dynamically generated -->
+    </div>
+  </section>
+
+</main>
+
+<!-- ══════════════════ TOAST ══════════════════ -->
+<div class="toast" id="toast"></div>
+
+<script>
+/**
+ * ZUCS HDD As-Built Profile Maker
+ * calculations.js — Geometry engine
+ *
+ * HDD CONVENTION (used here):
+ *   inclination = angle measured FROM HORIZONTAL (0° = flat, +90° = straight down)
+ *   azimuth     = bearing 0–360° clockwise from North
+ *
+ * Standard MCM uses inclination FROM VERTICAL, so we convert:
+ *   inc_from_vertical = 90° − inc_from_horizontal
+ */
+
+'use strict';
+
+function toRad(deg) { return deg * Math.PI / 180; }
+function toDeg(rad) { return rad * 180 / Math.PI; }
+
+function calculateProfile(rods, entryElev, entryAngle, entryX, entryY, initAzimuth) {
+  const eElev = entryElev !== undefined && entryElev !== null && entryElev !== '' ? parseFloat(entryElev) : 0;
+  const eAng  = parseFloat(entryAngle)  || 0;
+  const eX    = parseFloat(entryX)      || 0;
+  const eY    = parseFloat(entryY)      || 0;
+  const iAzi  = parseFloat(initAzimuth) || 0;
+
+  const stations = [];
+
+  stations.push({
+    rodNum:    0,
+    md:        0,
+    hDist:     0,
+    tvd:       0,
+    elev:      eElev,
+    northing:  eY,
+    easting:   eX,
+    inc:       eAng,
+    azi:       iAzi,
+    rodLen:    0,
+    surfElev:  eElev,
+    measDepth: null
+  });
+
+  let cumMD       = 0;
+  let cumTVD      = 0;
+  let cumNorthing = eY;
+  let cumEasting  = eX;
+  let cumHDist    = 0;
+
+  for (let i = 0; i < rods.length; i++) {
+    const rod = rods[i];
+    const L   = parseFloat(rod.len) || 10;
+
+    const inc1_h = stations[i].inc;
+    const azi1   = stations[i].azi;
+    const inc2_h = parseFloat(rod.inc);
+    const azi2   = parseFloat(rod.azi);
+
+    const inc1_v = 90 - inc1_h;
+    const inc2_v = 90 - inc2_h;
+
+    const DL = doglegAngle(inc1_v, azi1, inc2_v, azi2);
+    const RF = doglegRatioFactor(DL);
+
+    const dTVD = (L / 2) *
+      (Math.cos(toRad(inc1_v)) + Math.cos(toRad(inc2_v))) * RF;
+
+    const dNorthing = (L / 2) *
+      (Math.sin(toRad(inc1_v)) * Math.cos(toRad(azi1)) +
+       Math.sin(toRad(inc2_v)) * Math.cos(toRad(azi2))) * RF;
+
+    const dEasting = (L / 2) *
+      (Math.sin(toRad(inc1_v)) * Math.sin(toRad(azi1)) +
+       Math.sin(toRad(inc2_v)) * Math.sin(toRad(azi2))) * RF;
+
+    cumMD       += L;
+    cumTVD      += dTVD;
+    cumNorthing += dNorthing;
+    cumEasting  += dEasting;
+
+    const avgInc_h = (inc1_h + inc2_h) / 2;
+    const dHDist   = L * Math.cos(toRad(avgInc_h));
+    cumHDist      += dHDist;
+
+    const rawSurf = rod.surfElev !== undefined && rod.surfElev !== '' && rod.surfElev !== null
+      ? parseFloat(rod.surfElev) : null;
+
+    const rawMeas = rod.measDepth !== undefined && rod.measDepth !== '' && rod.measDepth !== null
+      ? parseFloat(rod.measDepth) : null;
+
+    stations.push({
+      rodNum:    i + 1,
+      md:        parseFloat(cumMD.toFixed(3)),
+      hDist:     parseFloat(cumHDist.toFixed(3)),
+      tvd:       parseFloat(cumTVD.toFixed(3)),
+      elev:      parseFloat((eElev - cumTVD).toFixed(3)),
+      northing:  parseFloat(cumNorthing.toFixed(3)),
+      easting:   parseFloat(cumEasting.toFixed(3)),
+      inc:       inc2_h,
+      azi:       azi2,
+      rodLen:    L,
+      surfElev:  rawSurf,
+      measDepth: rawMeas
+    });
+  }
+
+  return stations;
+}
+
+function doglegAngle(inc1_v, azi1, inc2_v, azi2) {
+  const i1 = toRad(inc1_v), i2 = toRad(inc2_v);
+  const a1 = toRad(azi1),   a2 = toRad(azi2);
+  const cosA = Math.cos(i2 - i1) -
+               Math.sin(i1) * Math.sin(i2) * (1 - Math.cos(a2 - a1));
+  return Math.acos(Math.max(-1, Math.min(1, cosA)));
+}
+
+function doglegRatioFactor(DL) {
+  if (Math.abs(DL) < 1e-6) return 1.0;
+  return (2 / DL) * Math.tan(DL / 2);
+}
+
+function buildGroundLine(stations, entryElev, exitElev) {
+  if (!stations || stations.length < 2) return [];
+
+  const n = stations.length;
+  const known = new Array(n).fill(null);
+
+  known[0]     = entryElev !== undefined && entryElev !== null && entryElev !== '' ? parseFloat(entryElev) : 0;
+  known[n - 1] = exitElev  !== undefined && exitElev  !== null && exitElev  !== '' ? parseFloat(exitElev)  : 0;
+
+  for (let i = 1; i < n; i++) {
+    const s = stations[i];
+    if (s.measDepth !== null && s.measDepth !== undefined && !isNaN(s.measDepth)) {
+      known[i] = parseFloat((s.measDepth - s.tvd).toFixed(3));
+    }
+    if (known[i] === null && s.surfElev !== null && s.surfElev !== undefined && !isNaN(s.surfElev)) {
+      known[i] = s.surfElev;
+    }
+  }
+
+  const result = [...known];
+  let left = 0;
+  while (left < n) {
+    if (result[left] !== null) { left++; continue; }
+    let right = left + 1;
+    while (right < n && result[right] === null) right++;
+    if (right >= n) break;
+    const vL = result[left - 1];
+    const vR = result[right];
+    const hL = stations[left - 1].hDist;
+    const hR = stations[right].hDist;
+    for (let k = left; k < right; k++) {
+      const frac = (hR - hL) > 0 ? (stations[k].hDist - hL) / (hR - hL) : 0;
+      result[k] = vL + frac * (vR - vL);
+    }
+    left = right + 1;
+  }
+
+  return stations.map((s, i) => ({
+    hDist: s.hDist,
+    elev:  result[i] !== null ? parseFloat(result[i].toFixed(3)) : 0
+  }));
+}
+
+function buildMeasuredDepthLine(stations, groundLine) {
+  const points = [];
+
+  for (let i = 0; i < stations.length; i++) {
+    const s = stations[i];
+
+    if (s.measDepth === null || s.measDepth === undefined || isNaN(s.measDepth)) continue;
+
+    const groundElev = parseFloat((s.measDepth - s.tvd).toFixed(3));
+    const diff       = parseFloat((s.measDepth - s.tvd).toFixed(3));
+
+    points.push({
+      hDist:     s.hDist,
+      elev:      groundElev,
+      rodNum:    s.rodNum,
+      measDepth: s.measDepth,
+      calcTVD:   s.tvd,
+      diff:      diff
+    });
+  }
+
+  return points;
+}
+
+function calcStats(stations, unit) {
+  if (!stations || stations.length < 2) return null;
+  const last   = stations[stations.length - 1];
+  const maxTVD = Math.max(...stations.map(s => s.tvd));
+  const maxDepthStation = stations.find(s => s.tvd === maxTVD);
+  const initAzi = stations[0].azi;
+  const maxAziDev = Math.max(...stations.map(s => {
+    let d = Math.abs(s.azi - initAzi);
+    if (d > 180) d = 360 - d;
+    return d;
+  }));
+  const hasMeasured = stations.some(s => s.measDepth !== null && !isNaN(s.measDepth));
+  const u = unit === 'metric' ? 'm' : 'ft';
+  return {
+    totalMD:      last.md.toFixed(2),
+    totalHDist:   last.hDist.toFixed(2),
+    maxTVD:       maxTVD.toFixed(2),
+    maxTVDAtRod:  maxDepthStation ? maxDepthStation.rodNum : '—',
+    exitHDist:    last.hDist.toFixed(2),
+    totalRods:    stations.length - 1,
+    maxAziDev:    maxAziDev.toFixed(1),
+    hasMeasured,
+    unit: u
+  };
+}
+
+function calcDLS(inc1_h, azi1, inc2_h, azi2, rodLen, unit) {
+  const DL  = toDeg(doglegAngle(90 - inc1_h, azi1, 90 - inc2_h, azi2));
+  const per = unit === 'metric' ? 30 : 100;
+  return rodLen > 0 ? ((DL / rodLen) * per).toFixed(2) : '0.00';
+}
+</script>
+
+<script>
+/**
+ * ZUCS HDD As-Built Profile Maker
+ * charts.js — Chart.js rendering
+ */
+
+let profileChartInst = null;
+let planChartInst    = null;
+
+/* ══════════════════════════════════════════════════════════
+   VERTICAL PROFILE CHART
+   ══════════════════════════════════════════════════════════ */
+function renderProfileChart(stations, groundLine, measDepthLine, unit) {
+  const canvas = document.getElementById('profileChart');
+  if (!canvas) return;
+  if (profileChartInst) { profileChartInst.destroy(); profileChartInst = null; }
+
+  const u           = unit === 'metric' ? 'm' : 'ft';
+  const hasMeasured = measDepthLine && measDepthLine.length > 0;
+
+  const drillData  = stations.map(s  => ({ x: s.hDist, y: s.elev  }));
+  const groundData = groundLine.map(g => ({ x: g.hDist, y: g.elev  }));
+  const measData   = hasMeasured ? measDepthLine.map(p => ({ x: p.hDist, y: p.elev, rodNum: p.rodNum, measDepth: p.measDepth, calcTVD: p.calcTVD, diff: p.diff })) : [];
+
+  const entryPt = [drillData[0]];
+  const exitPt  = [drillData[drillData.length - 1]];
+
+  const groundElevs = groundLine.map(g => g.elev);
+  const drillElevs  = stations.map(s => s.elev);
+  const measElevs   = hasMeasured ? measDepthLine.map(p => p.elev) : [];
+
+  const yMax  = Math.max(...groundElevs, ...measElevs) ;
+  const yMin  = Math.min(...drillElevs);
+  const ySpan = Math.max(yMax - yMin, 5);
+  const yTop  = yMax + ySpan * 0.18;
+  const yBot  = yMin - ySpan * 0.18;
+
+  const maxX  = Math.max(...stations.map(s => s.hDist), 1);
+  const xPad  = maxX * 0.03;
+
+  const earthBottom = yBot - 999;
+
+  const datasets = [
+    {
+      label: '_earth',
+      data: groundData,
+      borderColor: 'transparent',
+      backgroundColor: 'rgba(139, 105, 60, 0.22)',
+      borderWidth: 0,
+      pointRadius: 0,
+      showLine: true,
+      tension: 0.1,
+      fill: {
+        target: { value: earthBottom },
+        above:  'rgba(139, 105, 60, 0.22)',
+        below:  'rgba(139, 105, 60, 0.22)'
+      },
+      order: 10
+    },
+    {
+      label: 'Ground Surface',
+      data: groundData,
+      borderColor: '#7c4d1e',
+      backgroundColor: 'transparent',
+      borderWidth: 2.5,
+      pointRadius: 0,
+      pointHoverRadius: 5,
+      showLine: true,
+      tension: 0.1,
+      fill: false,
+      order: 9
+    },
+    {
+      label: 'Calculated Drill Path',
+      data: drillData,
+      borderColor: '#1a6fc4',
+      backgroundColor: '#1a6fc4',
+      borderWidth: 3,
+      pointRadius: 4,
+      pointBackgroundColor: '#1a6fc4',
+      pointBorderColor: '#ffffff',
+      pointBorderWidth: 1.5,
+      pointHoverRadius: 8,
+      showLine: true,
+      tension: 0.3,
+      fill: false,
+      order: 2
+    },
+    {
+      label: 'Entry Point',
+      data: entryPt,
+      borderColor: '#15803d',
+      backgroundColor: '#16a34a',
+      pointRadius: 10,
+      pointStyle: 'triangle',
+      pointHoverRadius: 13,
+      showLine: false,
+      order: 0
+    },
+    {
+      label: 'Exit Point',
+      data: exitPt,
+      borderColor: '#b91c1c',
+      backgroundColor: '#dc2626',
+      pointRadius: 10,
+      pointStyle: 'rectRot',
+      pointHoverRadius: 13,
+      showLine: false,
+      order: 0
+    }
+  ];
+
+  if (hasMeasured) {
+    datasets.splice(2, 0, {
+      label: 'Ground Level (Field Survey)',
+      data: measData,
+      borderColor: '#16a34a',
+      backgroundColor: 'rgba(22, 163, 74, 0.08)',
+      borderWidth: 2.5,
+      borderDash: [6, 3],
+      pointRadius: 5,
+      pointBackgroundColor: '#16a34a',
+      pointBorderColor: '#ffffff',
+      pointBorderWidth: 1.5,
+      pointStyle: 'triangle',
+      pointHoverRadius: 8,
+      showLine: true,
+      tension: 0.2,
+      fill: false,
+      order: 8
+    });
+  }
+
+  profileChartInst = new Chart(canvas, {
+    type: 'scatter',
+    data: { datasets },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: { duration: 600, easing: 'easeInOutQuart' },
+      interaction: { mode: 'nearest', intersect: false, axis: 'x' },
+      plugins: {
+        legend: {
+          position: 'top',
+          labels: {
+            usePointStyle: true,
+            padding: 20,
+            font: { size: 12, family: 'Inter' },
+            filter: item => item.text !== '_earth'
+          }
+        },
+        tooltip: {
+          backgroundColor: '#0f2d5e',
+          borderColor: 'rgba(255,255,255,0.15)',
+          borderWidth: 1,
+          titleFont: { size: 12.5, family: 'Inter', weight: '600' },
+          bodyFont:  { size: 11.5, family: 'Roboto Mono' },
+          padding: 12,
+          callbacks: {
+            title(items) {
+              const ds = items[0].dataset.label;
+              if (ds === 'Calculated Drill Path') {
+                const s = stations[items[0].dataIndex];
+                return s ? `Rod #${s.rodNum}` : ds;
+              }
+              if (ds === 'Ground Level (Field Survey)') {
+                const p = measData[items[0].dataIndex];
+                return p ? `Rod #${p.rodNum}  ·  Ground Level` : ds;
+              }
+              return ds;
+            },
+            label(item) {
+              const ds = item.dataset.label;
+              if (ds === 'Calculated Drill Path') {
+                const s = stations[item.dataIndex];
+                if (!s) return '';
+                return [
+                  ` H. Dist  : ${s.hDist.toFixed(2)} ${u}`,
+                  ` Calc Elev: ${s.elev.toFixed(2)} ${u}`,
+                  ` TVD      : ${s.tvd.toFixed(2)} ${u}`,
+                  ` Incl     : ${s.inc.toFixed(2)}°`,
+                  ` Azimuth  : ${s.azi.toFixed(1)}°`
+                ];
+              }
+              if (ds === 'Ground Level (Field Survey)') {
+                const p = measData[item.dataIndex];
+                if (!p) return '';
+                return [
+                  ` H. Dist     : ${p.x.toFixed(2)} ${u}`,
+                  ` Ground Elev : ${p.y.toFixed(2)} ${u}`,
+                  ` Meas. Depth : ${p.measDepth.toFixed(2)} ${u}`,
+                  ` Calc. Depth : ${p.calcTVD.toFixed(2)} ${u}`,
+                  ` Difference  : ${(p.measDepth - p.calcTVD) >= 0 ? '+' : ''}${(p.measDepth - p.calcTVD).toFixed(2)} ${u}`
+                ];
+              }
+              if (ds === 'Ground Surface') {
+                return ` H: ${item.raw.x.toFixed(2)} ${u}   Surf: ${item.raw.y.toFixed(2)} ${u}`;
+              }
+              return '';
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          type: 'linear',
+          title: {
+            display: true,
+            text: `Horizontal Distance (${u})`,
+            font: { size: 12, weight: '600', family: 'Inter' },
+            color: '#334155'
+          },
+          min: 0,
+          max: maxX + xPad,
+          grid: { color: 'rgba(0,0,0,0.06)', lineWidth: 1 },
+          ticks: { font: { size: 11, family: 'Roboto Mono' }, maxTicksLimit: 12, color: '#475569' }
+        },
+        y: {
+          type: 'linear',
+          title: {
+            display: true,
+            text: `Elevation (${u})`,
+            font: { size: 12, weight: '600', family: 'Inter' },
+            color: '#334155'
+          },
+          min: yBot,
+          max: yTop,
+          grid: { color: 'rgba(0,0,0,0.06)', lineWidth: 1 },
+          ticks: { font: { size: 11, family: 'Roboto Mono' }, maxTicksLimit: 10, color: '#475569' }
+        }
+      }
+    }
+  });
+
+  return profileChartInst;
+}
+
+/* ══════════════════════════════════════════════════════════
+   PLAN VIEW CHART
+   ══════════════════════════════════════════════════════════ */
+function renderPlanChart(stations, unit) {
+  const canvas = document.getElementById('planChart');
+  if (!canvas) return;
+  if (planChartInst) { planChartInst.destroy(); planChartInst = null; }
+
+  const u = unit === 'metric' ? 'm' : 'ft';
+
+  const pathData     = stations.map(s => ({ x: s.easting,  y: s.northing }));
+  const entryPt      = [pathData[0]];
+  const exitPt       = [pathData[pathData.length - 1]];
+  const straightLine = [pathData[0], pathData[pathData.length - 1]];
+
+  const allE = stations.map(s => s.easting);
+  const allN = stations.map(s => s.northing);
+  const minE = Math.min(...allE), maxE = Math.max(...allE);
+  const minN = Math.min(...allN), maxN = Math.max(...allN);
+  const span = Math.max(maxE - minE, maxN - minN, 1);
+  const pad  = span * 0.20 + 2;
+  const cE   = (minE + maxE) / 2;
+  const cN   = (minN + maxN) / 2;
+  const half = span / 2 + pad;
+
+  planChartInst = new Chart(canvas, {
+    type: 'scatter',
+    data: {
+      datasets: [
+        {
+          label: 'Straight-Line Reference',
+          data: straightLine,
+          borderColor: '#f59e0b',
+          borderWidth: 2,
+          borderDash: [8, 5],
+          pointRadius: 0,
+          showLine: true,
+          fill: false,
+          order: 3
+        },
+        {
+          label: 'Drill Path (Plan View)',
+          data: pathData,
+          borderColor: '#1a6fc4',
+          backgroundColor: '#1a6fc4',
+          borderWidth: 3,
+          pointRadius: 4,
+          pointBackgroundColor: '#1a6fc4',
+          pointBorderColor: '#ffffff',
+          pointBorderWidth: 1.5,
+          pointHoverRadius: 8,
+          showLine: true,
+          tension: 0.3,
+          fill: false,
+          order: 1
+        },
+        {
+          label: 'Entry Point',
+          data: entryPt,
+          borderColor: '#15803d',
+          backgroundColor: '#16a34a',
+          pointRadius: 10,
+          pointStyle: 'triangle',
+          pointHoverRadius: 13,
+          showLine: false,
+          order: 0
+        },
+        {
+          label: 'Exit Point',
+          data: exitPt,
+          borderColor: '#b91c1c',
+          backgroundColor: '#dc2626',
+          pointRadius: 10,
+          pointStyle: 'rectRot',
+          pointHoverRadius: 13,
+          showLine: false,
+          order: 0
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: { duration: 600, easing: 'easeInOutQuart' },
+      interaction: { mode: 'nearest', intersect: false },
+      plugins: {
+        legend: {
+          position: 'top',
+          labels: { usePointStyle: true, padding: 20, font: { size: 12, family: 'Inter' } }
+        },
+        tooltip: {
+          backgroundColor: '#0f2d5e',
+          borderColor: 'rgba(255,255,255,0.15)',
+          borderWidth: 1,
+          titleFont: { size: 12.5, family: 'Inter', weight: '600' },
+          bodyFont:  { size: 11.5, family: 'Roboto Mono' },
+          padding: 12,
+          callbacks: {
+            title(items) {
+              const ds = items[0].dataset.label;
+              if (ds === 'Drill Path (Plan View)') {
+                const s = stations[items[0].dataIndex];
+                return s ? `Rod #${s.rodNum}` : ds;
+              }
+              return ds;
+            },
+            label(item) {
+              if (item.dataset.label !== 'Drill Path (Plan View)') {
+                return ` E: ${item.raw.x.toFixed(2)} ${u}   N: ${item.raw.y.toFixed(2)} ${u}`;
+              }
+              const s = stations[item.dataIndex];
+              if (!s) return '';
+              const latDev = Math.sqrt(
+                Math.pow(s.easting  - stations[0].easting,  2) +
+                Math.pow(s.northing - stations[0].northing, 2)
+              );
+              return [
+                ` Easting  : ${s.easting.toFixed(2)} ${u}`,
+                ` Northing : ${s.northing.toFixed(2)} ${u}`,
+                ` Azimuth  : ${s.azi.toFixed(1)}°`,
+                ` Lat. Dev : ${latDev.toFixed(2)} ${u}`
+              ];
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          type: 'linear',
+          title: {
+            display: true,
+            text: `Easting (${u})`,
+            font: { size: 12, weight: '600', family: 'Inter' },
+            color: '#334155'
+          },
+          min: cE - half, max: cE + half,
+          grid: { color: 'rgba(0,0,0,0.06)' },
+          ticks: { font: { size: 11, family: 'Roboto Mono' }, maxTicksLimit: 10, color: '#475569' }
+        },
+        y: {
+          type: 'linear',
+          title: {
+            display: true,
+            text: `Northing (${u})`,
+            font: { size: 12, weight: '600', family: 'Inter' },
+            color: '#334155'
+          },
+          min: cN - half, max: cN + half,
+          grid: { color: 'rgba(0,0,0,0.06)' },
+          ticks: { font: { size: 11, family: 'Roboto Mono' }, maxTicksLimit: 10, color: '#475569' }
+        }
+      }
+    }
+  });
+
+  return planChartInst;
+}
+
+/* ══════════════════════════════════════════════════════════
+   UTILITIES
+   ══════════════════════════════════════════════════════════ */
+function downloadChart(canvasId, filename) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const a = document.createElement('a');
+  a.download = filename + '.png';
+  a.href = canvas.toDataURL('image/png');
+  a.click();
+  showToast('Chart saved as PNG', 'success');
+}
+
+function getChartImages() {
+  const profileCanvas = document.getElementById('profileChart');
+  const planCanvas    = document.getElementById('planChart');
+
+  let profileImg = null;
+  let planImg    = null;
+
+  if (profileCanvas && profileCanvas.width > 0 && profileCanvas.height > 0) {
+    try { profileImg = profileCanvas.toDataURL('image/png'); } catch(e) { /* CORS / tainted canvas */ }
+  }
+  if (planCanvas && planCanvas.width > 0 && planCanvas.height > 0) {
+    try { planImg = planCanvas.toDataURL('image/png'); } catch(e) { /* CORS / tainted canvas */ }
+  }
+
+  return { profile: profileImg, plan: planImg };
+}
+</script>
+
+<script>
+/**
+ * ZUCS HDD As-Built Profile Maker
+ * report.js — Printable as-built report generator
+ */
+
+function buildReport(stations, groundLine, measDepthLine, stats, unit) {
+  const container = document.getElementById('reportContainer');
+  if (!container) return;
+
+  const u    = unit === 'metric' ? 'm' : 'ft';
+  const proj = val('projectName') || 'Untitled Project';
+  const contractor = val('contractor') || '—';
+  const client     = val('client')     || '—';
+  const operator   = val('operator')   || '—';
+  const drillDate  = val('drillDate')  || '—';
+  const pipeDesc   = val('pipeDesc')   || '—';
+  const rigModel   = val('rigModel')   || '—';
+  const jobNum     = val('jobNumber')  || '—';
+  const entryAngle = val('entryAngle') || '—';
+  const exitAngle  = val('exitAngle')  || '—';
+  const initAzi    = val('initAzimuth')|| '—';
+
+  const generatedDate = new Date().toLocaleDateString('en-US', {
+    year: 'numeric', month: 'long', day: 'numeric'
+  });
+
+  const imgs = getChartImages();
+
+  let surveyRows = '';
+  stations.forEach((s, i) => {
+    if (i === 0) return;
+    const prevInc = stations[i-1].inc;
+    const prevAzi = stations[i-1].azi;
+    const dls = calcDLS(prevInc, prevAzi, s.inc, s.azi, s.rodLen, unit);
+    const lateralDev = Math.sqrt(
+      Math.pow(s.easting  - stations[0].easting,  2) +
+      Math.pow(s.northing - stations[0].northing, 2)
+    );
+    surveyRows += `
+      <tr>
+        <td>${s.rodNum}</td>
+        <td>${s.rodLen.toFixed(2)}</td>
+        <td>${s.md.toFixed(2)}</td>
+        <td>${s.hDist.toFixed(2)}</td>
+        <td>${s.tvd.toFixed(2)}</td>
+        <td>${s.elev.toFixed(2)}</td>
+        <td>${s.inc.toFixed(2)}</td>
+        <td>${s.azi.toFixed(1)}</td>
+        <td>${dls}</td>
+        <td>${s.measDepth !== null ? s.measDepth.toFixed(2) : '—'}</td>
+        <td>${s.measDepth !== null ? (s.measDepth - s.tvd).toFixed(2) : '—'}</td>
+        <td>${s.easting.toFixed(2)}</td>
+        <td>${s.northing.toFixed(2)}</td>
+      </tr>`;
+  });
+
+  container.innerHTML = `
+    <div class="report-header">
+      <div class="report-title">
+        <h2><img src="data:image/jpeg;base64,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" alt="ZUCS" style="height:28px;vertical-align:middle;margin-right:8px;"/>${proj}</h2>
+        <p>ZUCS · HDD As-Built Drilling Profile Report &nbsp;·&nbsp; Generated: ${generatedDate}</p>
+      </div>
+      <div class="report-badge">
+        <div class="badge-title">Job Number</div>
+        <div class="badge-value">${jobNum}</div>
+      </div>
+    </div>
+
+    <div class="report-section-title">Project Information</div>
+    <div class="report-info-grid">
+      <div class="report-info-item"><span class="ri-label">Contractor:</span><span class="ri-value">${contractor}</span></div>
+      <div class="report-info-item"><span class="ri-label">Client / Owner:</span><span class="ri-value">${client}</span></div>
+      <div class="report-info-item"><span class="ri-label">Operator / Driller:</span><span class="ri-value">${operator}</span></div>
+      <div class="report-info-item"><span class="ri-label">Drill Machine:</span><span class="ri-value">${rigModel}</span></div>
+      <div class="report-info-item"><span class="ri-label">Drill Date:</span><span class="ri-value">${drillDate}</span></div>
+      <div class="report-info-item"><span class="ri-label">Pipe / Product:</span><span class="ri-value">${pipeDesc}</span></div>
+      <div class="report-info-item"><span class="ri-label">Units:</span><span class="ri-value">${unit === 'metric' ? 'Metric (m, °)' : 'Imperial (ft, °)'}</span></div>
+      <div class="report-info-item"><span class="ri-label">Report Date:</span><span class="ri-value">${generatedDate}</span></div>
+    </div>
+
+    <div class="report-section-title">Drill Summary</div>
+    <div class="report-info-grid">
+      <div class="report-info-item"><span class="ri-label">Total Rods:</span><span class="ri-value">${stats.totalRods}</span></div>
+      <div class="report-info-item"><span class="ri-label">Total Measured Depth:</span><span class="ri-value">${stats.totalMD} ${u}</span></div>
+      <div class="report-info-item"><span class="ri-label">Total Horiz. Distance:</span><span class="ri-value">${stats.totalHDist} ${u}</span></div>
+      <div class="report-info-item"><span class="ri-label">Max True Vertical Depth:</span><span class="ri-value">${stats.maxTVD} ${u} (Rod #${stats.maxTVDAtRod})</span></div>
+      <div class="report-info-item"><span class="ri-label">Entry Angle:</span><span class="ri-value">${entryAngle}°</span></div>
+      <div class="report-info-item"><span class="ri-label">Exit Angle:</span><span class="ri-value">${exitAngle}°</span></div>
+      <div class="report-info-item"><span class="ri-label">Initial Azimuth:</span><span class="ri-value">${initAzi}°</span></div>
+      <div class="report-info-item"><span class="ri-label">Max Azimuth Deviation:</span><span class="ri-value">${stats.maxAziDev}°</span></div>
+    </div>
+
+    <div class="report-section-title">As-Built Profiles</div>
+    <div class="report-charts">
+      <div class="report-chart-box">
+        <h5><i class="fas fa-chart-line"></i> Vertical Profile (Side View)</h5>
+        ${imgs.profile ? `<img src="${imgs.profile}" style="width:100%;display:block;" alt="Vertical Profile"/>` : '<p style="padding:20px;text-align:center;color:#aaa;">No chart available</p>'}
+      </div>
+      <div class="report-chart-box">
+        <h5><i class="fas fa-map"></i> Plan View (Top-Down)</h5>
+        ${imgs.plan ? `<img src="${imgs.plan}" style="width:100%;display:block;" alt="Plan View"/>` : '<p style="padding:20px;text-align:center;color:#aaa;">No chart available</p>'}
+      </div>
+    </div>
+
+    <div class="report-section-title">Rod-by-Rod Survey Data</div>
+    <table class="report-table">
+      <thead>
+        <tr>
+          <th>Rod #</th>
+          <th>Rod Len (${u})</th>
+          <th>MD (${u})</th>
+          <th>H. Dist (${u})</th>
+          <th>TVD (${u})</th>
+          <th>Calc Elev (${u})</th>
+          <th>Incl (°)</th>
+          <th>Azi (°)</th>
+          <th>DLS</th>
+          <th>Meas. Depth (${u})</th>
+          <th>Ground Lvl (${u})</th>
+          <th>Easting (${u})</th>
+          <th>Northing (${u})</th>
+        </tr>
+      </thead>
+      <tbody>${surveyRows}</tbody>
+    </table>
+
+    <div class="report-footer">
+      <div class="sig-block">
+        <div class="sig-line"></div>
+        <div class="sig-label">Driller / Operator</div>
+      </div>
+      <div class="sig-block">
+        <div class="sig-line"></div>
+        <div class="sig-label">Site Supervisor</div>
+      </div>
+      <div class="sig-block">
+        <div class="sig-line"></div>
+        <div class="sig-label">Client Representative</div>
+      </div>
+    </div>
+
+    <p style="text-align:center;font-size:10px;color:#aaa;margin-top:18px;">
+      Generated by ZUCS HDD As-Built Profile Maker &nbsp;|&nbsp; ${generatedDate}
+    </p>
+  `;
+}
+
+function val(id) {
+  const el = document.getElementById(id);
+  return el ? el.value.trim() : '';
+}
+</script>
+
+<script>
+/**
+ * ZUCS HDD As-Built Profile Maker
+ * app.js — Main application controller
+ */
+
+let currentUnit       = 'imperial';
+let currentStations   = [];
+let currentGroundLine = [];
+let currentMeasLine   = [];
+let currentStats      = null;
+let rowCount          = 0;
+
+/* ═══════════════════════════════════════════
+   INIT
+   ═══════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('drillDate').value = new Date().toISOString().split('T')[0];
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+
+  document.getElementById('btnLoadSample').addEventListener('click', loadSampleData);
+  document.getElementById('btnClearAll').addEventListener('click', clearAll);
+  document.getElementById('btnPrint').addEventListener('click', () => {
+    refreshReportCharts(() => {
+      switchTab('report');
+      setTimeout(() => window.print(), 500);
+    });
+  });
+
+  for (let i = 0; i < 10; i++) addRow();
+  updateSummaryStats();
+  updateCalcDepths();
+});
+
+/* ═══════════════════════════════════════════
+   TABS
+   ═══════════════════════════════════════════ */
+function switchTab(tabId) {
+  document.querySelectorAll('.tab-btn').forEach(b  => b.classList.toggle('active', b.dataset.tab === tabId));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${tabId}`));
+}
+
+/* ═══════════════════════════════════════════
+   UNITS
+   ═══════════════════════════════════════════ */
+function setUnits(unit) {
+  currentUnit = unit;
+  document.getElementById('btnImperial').classList.toggle('active', unit === 'imperial');
+  document.getElementById('btnMetric').classList.toggle('active',   unit === 'metric');
+  const label = unit === 'metric' ? 'm' : 'ft';
+  document.querySelectorAll('.unit-label').forEach(el => el.textContent = label);
+  showToast(`Units set to ${unit === 'metric' ? 'Metric (m)' : 'Imperial (ft)'}`, 'success');
+}
+
+/* ═══════════════════════════════════════════
+   ROW MANAGEMENT
+   ═══════════════════════════════════════════ */
+function addRow(data = {}) {
+  rowCount++;
+  const tbody      = document.getElementById('surveyBody');
+  const defaultLen = document.getElementById('rodLength')?.value  || 10;
+  const defaultAzi = document.getElementById('initAzimuth')?.value || 90;
+
+  const rows = tbody.querySelectorAll('tr');
+  let lastInc = data.inc !== undefined ? data.inc : '0';
+  let lastAzi = data.azi !== undefined ? data.azi : defaultAzi;
+  if (rows.length > 0 && data.inc === undefined) {
+    const prev = rows[rows.length - 1];
+    lastInc = prev.querySelector('.inc-input')?.value  || '0';
+    lastAzi = prev.querySelector('.azi-input')?.value  || defaultAzi;
+  }
+
+  const tr = document.createElement('tr');
+  tr.dataset.row = rowCount;
+  tr.innerHTML = `
+    <td class="row-num">${rowCount}</td>
+    <td><input type="number" class="inc-input"
+         value="${data.inc !== undefined ? data.inc : lastInc}"
+         step="0.1" min="-90" max="90" placeholder="0.0"
+         oninput="onRodInput()"/></td>
+    <td><input type="number" class="azi-input"
+         value="${data.azi !== undefined ? data.azi : lastAzi}"
+         step="0.1" min="0" max="360" placeholder="0.0"
+         oninput="onRodInput()"/></td>
+    <td><input type="number" class="len-input"
+         value="${data.len !== undefined ? data.len : defaultLen}"
+         step="0.5" min="0.1" placeholder="10"
+         oninput="onRodInput()"/></td>
+    <td><input type="number" class="meas-input"
+         value="${data.measDepth !== undefined && data.measDepth !== null ? data.measDepth : ''}"
+         step="0.01" min="0" placeholder="—"
+         oninput="onRodInput()"
+         title="Measured depth from ground surface to pipe top at this rod (optional)"/></td>
+    <td class="calc-depth-cell">—</td>
+    <td class="ground-lvl-cell">—</td>
+    <td><input type="text" class="notes-input"
+         value="${data.notes || ''}"
+         placeholder="Notes…" maxlength="80"/></td>
+    <td>
+      <button class="btn btn-sm btn-danger" onclick="removeRow(this)" title="Delete row">
+        <i class="fas fa-times"></i>
+      </button>
+    </td>
+  `;
+  tbody.appendChild(tr);
+  updateRowNumbers();
+  updateSummaryStats();
+  updateCalcDepths();
+
+  tr.querySelector('.inc-input').addEventListener('keydown', (e) => handleFieldEnter(e, '.inc-input'));
+  tr.querySelector('.azi-input').addEventListener('keydown', (e) => handleFieldEnter(e, '.azi-input'));
+  tr.querySelector('.meas-input').addEventListener('keydown', (e) => handleFieldEnter(e, '.meas-input'));
+}
+
+function removeRow(btn) {
+  if (document.querySelectorAll('#surveyBody tr').length <= 1) {
+    showToast('At least one rod row is required.', 'error');
+    return;
+  }
+  btn.closest('tr').remove();
+  updateRowNumbers();
+  updateSummaryStats();
+  updateCalcDepths();
+}
+
+function onRodInput() {
+  updateSummaryStats();
+  updateCalcDepths();
+}
+
+function resetInclination() {
+  document.querySelectorAll('#surveyBody .inc-input').forEach(inp => { inp.value = '0'; });
+  updateSummaryStats();
+  updateCalcDepths();
+  showToast('All inclination values reset to 0.', 'success');
+}
+
+function resetAzimuth() {
+  const defaultAzi = document.getElementById('initAzimuth')?.value || '90';
+  document.querySelectorAll('#surveyBody .azi-input').forEach(inp => { inp.value = defaultAzi; });
+  updateSummaryStats();
+  updateCalcDepths();
+  showToast(`All azimuth values reset to ${defaultAzi}°.`, 'success');
+}
+
+function resetMeasDepth() {
+  const inputs = document.querySelectorAll('#surveyBody .meas-input');
+  if (inputs.length === 0) return;
+  inputs.forEach(inp => { inp.value = ''; });
+  updateSummaryStats();
+  updateCalcDepths();
+  showToast('All measured depth values cleared.', 'success');
+}
+
+function handleFieldEnter(e, fieldSelector) {
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  const allRows = Array.from(document.querySelectorAll('#surveyBody tr'));
+  const currentRow = e.target.closest('tr');
+  const idx = allRows.indexOf(currentRow);
+  if (idx < allRows.length - 1) {
+    const next = allRows[idx + 1].querySelector(fieldSelector);
+    if (next) { next.focus(); next.select(); }
+  } else {
+    addRow();
+    const newRows = document.querySelectorAll('#surveyBody tr');
+    const lastRow = newRows[newRows.length - 1];
+    const next = lastRow.querySelector(fieldSelector);
+    if (next) { next.focus(); next.select(); }
+  }
+}
+
+/* ═══════════════════════════════════════════
+   DYNAMIC CALCULATED DEPTH
+   ═══════════════════════════════════════════ */
+function updateCalcDepths() {
+  const rows = document.querySelectorAll('#surveyBody tr');
+  const entryAngle = parseFloat(document.getElementById('entryAngle')?.value) || 0;
+  const initAzi    = parseFloat(document.getElementById('initAzimuth')?.value) || 90;
+
+  let cumTVD = 0;
+  let prevInc_h = entryAngle;
+  let prevAzi   = initAzi;
+
+  rows.forEach((tr, i) => {
+    const inc  = parseFloat(tr.querySelector('.inc-input')?.value)  || 0;
+    const azi  = parseFloat(tr.querySelector('.azi-input')?.value)  || 0;
+    const len  = parseFloat(tr.querySelector('.len-input')?.value)  || 0;
+    const measRaw = tr.querySelector('.meas-input')?.value.trim();
+
+    const inc1_v = 90 - prevInc_h;
+    const inc2_v = 90 - inc;
+    const DL = doglegAngleCalc(inc1_v, prevAzi, inc2_v, azi);
+    const RF = DL < 1e-6 ? 1.0 : (2 / DL) * Math.tan(DL / 2);
+    const dTVD = (len / 2) * (Math.cos(toRadCalc(inc1_v)) + Math.cos(toRadCalc(inc2_v))) * RF;
+    cumTVD += dTVD;
+
+    const calcCell = tr.querySelector('.calc-depth-cell');
+    if (calcCell) {
+      calcCell.textContent = len > 0 ? cumTVD.toFixed(2) : '—';
+    }
+
+    const glCell = tr.querySelector('.ground-lvl-cell');
+    if (glCell) {
+      if (measRaw !== '' && measRaw !== undefined && len > 0) {
+        const measDepth = parseFloat(measRaw);
+        if (!isNaN(measDepth)) {
+          const groundLvl = measDepth - cumTVD;
+          glCell.textContent = groundLvl.toFixed(2);
+          glCell.style.color = groundLvl > 0.01 ? '#16a34a' : groundLvl < -0.01 ? '#ea580c' : '';
+        } else {
+          glCell.textContent = '—';
+          glCell.style.color = '';
+        }
+      } else {
+        glCell.textContent = '—';
+        glCell.style.color = '';
+      }
+    }
+
+    prevInc_h = inc;
+    prevAzi   = azi;
+  });
+}
+
+function toRadCalc(deg) { return deg * Math.PI / 180; }
+function doglegAngleCalc(inc1_v, azi1, inc2_v, azi2) {
+  const i1 = toRadCalc(inc1_v), i2 = toRadCalc(inc2_v);
+  const a1 = toRadCalc(azi1),   a2 = toRadCalc(azi2);
+  const cosA = Math.cos(i2 - i1) -
+               Math.sin(i1) * Math.sin(i2) * (1 - Math.cos(a2 - a1));
+  return Math.acos(Math.max(-1, Math.min(1, cosA)));
+}
+
+function updateRowNumbers() {
+  document.querySelectorAll('#surveyBody tr').forEach((tr, i) => {
+    const cell = tr.querySelector('.row-num');
+    if (cell) cell.textContent = i + 1;
+  });
+}
+
+function getRodData() {
+  const rods = [];
+  document.querySelectorAll('#surveyBody tr').forEach(tr => {
+    const inc      = parseFloat(tr.querySelector('.inc-input')?.value)  || 0;
+    const azi      = parseFloat(tr.querySelector('.azi-input')?.value)  || 0;
+    const len      = parseFloat(tr.querySelector('.len-input')?.value)  ||
+                     parseFloat(document.getElementById('rodLength').value) || 10;
+    const measRaw  = tr.querySelector('.meas-input')?.value.trim();
+    const notes    = tr.querySelector('.notes-input')?.value || '';
+
+    rods.push({
+      inc,
+      azi,
+      len,
+      surfElev:  null,
+      measDepth: measRaw  !== '' ? parseFloat(measRaw)  : null,
+      notes
+    });
+  });
+  return rods;
+}
+
+function updateSummaryStats() {
+  const rods      = getRodData();
+  const totalLen  = rods.reduce((s, r) => s + r.len, 0);
+  const rodCount  = rods.length;
+  const hasMeas   = rods.some(r => r.measDepth !== null);
+  const u         = currentUnit === 'metric' ? 'm' : 'ft';
+
+  let extra = '';
+  if (hasMeas)  extra += `<div class="stat-item"><span class="stat-label">Meas. Depth Pts:</span><span class="stat-value" style="color:#d97706">${rods.filter(r=>r.measDepth!==null).length}</span></div>`;
+
+  document.getElementById('summaryStats').innerHTML = `
+    <div class="stat-item"><span class="stat-label">Rods:</span><span class="stat-value">${rodCount}</span></div>
+    <div class="stat-item"><span class="stat-label">Total MD:</span><span class="stat-value">${totalLen.toFixed(1)} ${u}</span></div>
+    <div class="stat-item"><span class="stat-label">Avg Rod Len:</span><span class="stat-value">${rodCount ? (totalLen/rodCount).toFixed(1) : '0'} ${u}</span></div>
+    ${extra}
+  `;
+}
+
+/* ═══════════════════════════════════════════
+   GENERATE PROFILE
+   ═══════════════════════════════════════════ */
+function generateProfile() {
+  const rods       = getRodData();
+  const entryElev  = 0;
+  const exitElev   = 0;
+  const entryAngle = parseFloat(document.getElementById('entryAngle').value)  || 12;
+  const entryX     = parseFloat(document.getElementById('entryX').value)      || 0;
+  const entryY     = parseFloat(document.getElementById('entryY').value)      || 0;
+  const initAzi    = parseFloat(document.getElementById('initAzimuth').value) || 90;
+
+  if (rods.length < 1) {
+    showToast('Please enter at least one rod before generating.', 'error');
+    return;
+  }
+
+  currentStations   = calculateProfile(rods, entryElev, entryAngle, entryX, entryY, initAzi);
+  currentGroundLine = buildGroundLine(currentStations, entryElev, exitElev);
+  currentMeasLine   = buildMeasuredDepthLine(currentStations, currentGroundLine);
+  currentStats      = calcStats(currentStations, currentUnit);
+
+  populateProfileTable(currentStations, currentUnit);
+  populatePlanTable(currentStations, currentUnit);
+
+  const profilePanel  = document.getElementById('tab-profile');
+  const planPanel     = document.getElementById('tab-planview');
+
+  [profilePanel, planPanel].forEach(panel => {
+    panel.style.display  = 'flex';
+    panel.style.position = 'absolute';
+    panel.style.left     = '-9999px';
+    panel.style.top      = '0';
+    panel.style.width    = '1400px';
+    panel.style.visibility = 'hidden';
+  });
+
+  renderProfileChart(currentStations, currentGroundLine, currentMeasLine, currentUnit);
+  renderPlanChart(currentStations, currentUnit);
+
+  setTimeout(() => {
+    buildReport(currentStations, currentGroundLine, currentMeasLine, currentStats, currentUnit);
+
+    [profilePanel, planPanel].forEach(panel => {
+      panel.style.display    = '';
+      panel.style.position   = '';
+      panel.style.left       = '';
+      panel.style.top        = '';
+      panel.style.width      = '';
+      panel.style.visibility = '';
+    });
+
+    const measNote = currentMeasLine.length > 0
+      ? ` · ${currentMeasLine.length} ground-level points derived` : '';
+    showToast(`Profile generated — ${currentStats.totalRods} rods, ${currentStats.totalHDist} ${currentStats.unit}${measNote}`, 'success');
+
+    switchTab('profile');
+  }, 800);
+}
+
+/* ═══════════════════════════════════════════
+   DATA TABLES
+   ═══════════════════════════════════════════ */
+function populateProfileTable(stations, unit) {
+  const u     = unit === 'metric' ? 'm' : 'ft';
+  const tbody = document.getElementById('profileDataBody');
+  tbody.innerHTML = '';
+
+  stations.forEach((s, i) => {
+    const prevInc = i > 0 ? stations[i-1].inc : s.inc;
+    const prevAzi = i > 0 ? stations[i-1].azi : s.azi;
+    const dls     = i > 0 ? calcDLS(prevInc, prevAzi, s.inc, s.azi, s.rodLen, unit) : '—';
+
+    let groundLvl = '—';
+    let depthDiff = '—';
+    if (s.measDepth !== null && !isNaN(s.measDepth)) {
+      groundLvl = (s.measDepth - s.tvd).toFixed(2);
+      const d = s.measDepth - s.tvd;
+      depthDiff = (d >= 0 ? '+' : '') + d.toFixed(2);
+    }
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${s.rodNum}</td>
+      <td>${s.md.toFixed(2)}</td>
+      <td>${s.hDist.toFixed(2)}</td>
+      <td>${s.tvd.toFixed(2)}</td>
+      <td>${s.elev.toFixed(2)}</td>
+      <td>${s.inc.toFixed(2)}</td>
+      <td>${s.azi.toFixed(1)}</td>
+      <td>${dls}</td>
+      <td>${s.measDepth !== null ? s.measDepth.toFixed(2) : '—'}</td>
+      <td class="${groundLvl !== '—' ? (parseFloat(groundLvl) > 0 ? 'diff-pos' : parseFloat(groundLvl) < 0 ? 'diff-neg' : '') : ''}">${groundLvl}</td>
+      <td class="${depthDiff !== '—' ? (parseFloat(depthDiff) > 0 ? 'diff-pos' : parseFloat(depthDiff) < 0 ? 'diff-neg' : '') : ''}">${depthDiff}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function populatePlanTable(stations, unit) {
+  const tbody = document.getElementById('planDataBody');
+  tbody.innerHTML = '';
+
+  stations.forEach(s => {
+    const latDev = Math.sqrt(
+      Math.pow(s.easting  - stations[0].easting,  2) +
+      Math.pow(s.northing - stations[0].northing, 2)
+    );
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${s.rodNum}</td>
+      <td>${s.easting.toFixed(2)}</td>
+      <td>${s.northing.toFixed(2)}</td>
+      <td>${s.azi.toFixed(1)}</td>
+      <td>${latDev.toFixed(2)}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+/* ═══════════════════════════════════════════
+   CSV IMPORT / EXPORT
+   ═══════════════════════════════════════════ */
+function importCSV() {
+  document.getElementById('csvFileInput').click();
+}
+
+function handleCSVFile(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const lines = e.target.result.trim().split('\n');
+      const header = lines[0].toLowerCase().replace(/\r/g, '');
+      const hasHeader = header.includes('rod') || header.includes('inc') || header.includes('azi');
+      const dataLines = hasHeader ? lines.slice(1) : lines;
+
+      document.getElementById('surveyBody').innerHTML = '';
+      rowCount = 0;
+      let imported = 0;
+
+      dataLines.forEach(line => {
+        const cols = line.replace(/\r/g, '').split(',');
+        if (cols.length < 2) return;
+        addRow({
+          inc:       parseFloat(cols[1]) || 0,
+          azi:       parseFloat(cols[2]) || 0,
+          len:       parseFloat(cols[3]) || 10,
+          measDepth: cols[4]?.trim() !== '' ? parseFloat(cols[4]) : null,
+          notes:     cols[5]?.trim() || ''
+        });
+        imported++;
+      });
+
+      showToast(`Imported ${imported} rods from CSV`, 'success');
+    } catch(err) {
+      showToast('CSV import failed. Check file format.', 'error');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+function exportCSV() {
+  const rods = getRodData();
+  const u    = currentUnit === 'metric' ? 'm' : 'ft';
+  let csv    = `Rod #,Inclination (°),Azimuth (°),Rod Length (${u}),Meas. Depth (${u}),Notes\n`;
+  rods.forEach((r, i) => {
+    csv += `${i+1},${r.inc},${r.azi},${r.len},${r.measDepth ?? ''},${r.notes}\n`;
+  });
+  downloadTextFile(csv, 'hdd_survey_data.csv', 'text/csv');
+  showToast('Survey data exported as CSV', 'success');
+}
+
+function exportFullCSV() {
+  if (!currentStations || currentStations.length < 2) {
+    showToast('Generate profile first before exporting.', 'error');
+    return;
+  }
+  const u   = currentUnit === 'metric' ? 'm' : 'ft';
+  let   csv = `Rod #,Rod Length (${u}),Meas. Depth MD (${u}),H. Distance (${u}),TVD (${u}),Elevation (${u}),Inclination (°),Azimuth (°),Easting (${u}),Northing (${u}),Meas. Depth from Surface (${u}),Ground Level (${u})\n`;
+  currentStations.forEach(s => {
+    const groundLvl = s.measDepth !== null ? (s.measDepth - s.tvd).toFixed(3) : '';
+    csv += `${s.rodNum},${s.rodLen},${s.md},${s.hDist},${s.tvd},${s.elev},${s.inc},${s.azi},${s.easting},${s.northing},${s.measDepth ?? ''},${groundLvl}\n`;
+  });
+  downloadTextFile(csv, 'hdd_asbuilt_profile.csv', 'text/csv');
+  showToast('Full as-built profile exported as CSV', 'success');
+}
+
+function downloadTextFile(content, filename, type) {
+  const blob = new Blob([content], { type });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url; a.download = filename; a.click();
+  URL.revokeObjectURL(url);
+}
+
+/* ═══════════════════════════════════════════
+   SAMPLE DATA
+   ═══════════════════════════════════════════ */
+function loadSampleData() {
+  document.getElementById('projectName').value  = 'Main Street Gas Crossing';
+  document.getElementById('contractor').value   = 'Precision Boring Inc.';
+  document.getElementById('client').value       = 'City Gas Utility';
+  document.getElementById('operator').value     = 'J. Anderson';
+  document.getElementById('drillDate').value    = new Date().toISOString().split('T')[0];
+  document.getElementById('pipeDesc').value     = '6" HDPE DR11 Gas Main';
+  document.getElementById('rigModel').value     = 'Vermeer D24x40 S3';
+  document.getElementById('jobNumber').value    = 'HDD-2024-047';
+
+  document.getElementById('entryAngle').value   = '12';
+  document.getElementById('exitAngle').value    = '10';
+  document.getElementById('entryX').value       = '0';
+  document.getElementById('entryY').value       = '0';
+  document.getElementById('initAzimuth').value  = '90';
+  document.getElementById('rodLength').value    = '10';
+
+  const sampleRods = [
+    { inc:  12.0, azi: 90.0, len: 10, measDepth:  2.4, notes: 'Entry rod' },
+    { inc:  16.0, azi: 90.2, len: 10, measDepth:  5.6, notes: '' },
+    { inc:  20.0, azi: 90.1, len: 10, measDepth:  8.1, notes: '' },
+    { inc:  22.0, azi: 90.0, len: 10, measDepth: 11.0, notes: '' },
+    { inc:  20.0, azi: 90.1, len: 10, measDepth: 12.8, notes: 'Max depth zone' },
+    { inc:  14.0, azi: 90.2, len: 10, measDepth: 12.5, notes: '' },
+    { inc:   6.0, azi: 90.3, len: 10, measDepth: 11.8, notes: 'Levelling off' },
+    { inc:   2.0, azi: 90.4, len: 10, measDepth: 11.9, notes: '' },
+    { inc:   0.5, azi: 90.5, len: 10, measDepth: 12.3, notes: 'Under road' },
+    { inc:   0.5, azi: 90.4, len: 10, measDepth: 13.0, notes: 'Road crown' },
+    { inc:   0.5, azi: 90.3, len: 10, measDepth: 12.4, notes: '' },
+    { inc:   2.0, azi: 90.2, len: 10, measDepth: 11.6, notes: '' },
+    { inc:   5.0, azi: 90.1, len: 10, measDepth: 10.5, notes: 'Rising' },
+    { inc:  10.0, azi: 90.0, len: 10, measDepth:  8.8, notes: '' },
+    { inc:  14.0, azi: 89.9, len: 10, measDepth:  6.5, notes: '' },
+    { inc:  17.0, azi: 89.8, len: 10, measDepth:  4.2, notes: '' },
+    { inc:  18.0, azi: 90.0, len: 10, measDepth:  2.3, notes: 'Exit approach' },
+    { inc:  18.0, azi: 90.0, len: 10, measDepth:  0.8, notes: 'Exit rod' }
+  ];
+
+  document.getElementById('surveyBody').innerHTML = '';
+  rowCount = 0;
+  sampleRods.forEach(r => addRow(r));
+
+  showToast('Sample data loaded! Click "Generate Profile" to view.', 'success');
+}
+
+/* ═══════════════════════════════════════════
+   CLEAR ALL
+   ═══════════════════════════════════════════ */
+function clearAll() {
+  if (!confirm('Clear all project data and survey rows?')) return;
+
+  ['projectName','contractor','client','operator','pipeDesc','rigModel','jobNumber']
+    .forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+
+  document.getElementById('entryAngle').value  = '12';
+  document.getElementById('exitAngle').value   = '10';
+  document.getElementById('entryX').value      = '0';
+  document.getElementById('entryY').value      = '0';
+  document.getElementById('initAzimuth').value = '90';
+  document.getElementById('rodLength').value   = '10';
+  document.getElementById('drillDate').value   = new Date().toISOString().split('T')[0];
+
+  document.getElementById('surveyBody').innerHTML      = '';
+  document.getElementById('profileDataBody').innerHTML = '';
+  document.getElementById('planDataBody').innerHTML    = '';
+  document.getElementById('reportContainer').innerHTML = '';
+  rowCount = 0;
+  for (let i = 0; i < 10; i++) addRow();
+
+  currentStations = []; currentGroundLine = []; currentMeasLine = [];
+
+  if (profileChartInst) { profileChartInst.destroy(); profileChartInst = null; }
+  if (planChartInst)    { planChartInst.destroy();    planChartInst    = null; }
+
+  switchTab('input');
+  showToast('All data cleared.', 'success');
+}
+
+/* ═══════════════════════════════════════════
+   REFRESH REPORT CHARTS
+   ═══════════════════════════════════════════ */
+function refreshReportCharts(callback) {
+  if (!currentStations || currentStations.length < 2) {
+    if (callback) callback();
+    return;
+  }
+
+  const profilePanel = document.getElementById('tab-profile');
+  const planPanel    = document.getElementById('tab-planview');
+
+  [profilePanel, planPanel].forEach(panel => {
+    panel.style.display    = 'flex';
+    panel.style.position   = 'absolute';
+    panel.style.left       = '-9999px';
+    panel.style.top        = '0';
+    panel.style.width      = '1400px';
+    panel.style.visibility = 'hidden';
+  });
+
+  renderProfileChart(currentStations, currentGroundLine, currentMeasLine, currentUnit);
+  renderPlanChart(currentStations, currentUnit);
+
+  setTimeout(() => {
+    if (!currentStats) currentStats = calcStats(currentStations, currentUnit);
+
+    buildReport(currentStations, currentGroundLine, currentMeasLine, currentStats, currentUnit);
+
+    [profilePanel, planPanel].forEach(panel => {
+      panel.style.display    = '';
+      panel.style.position   = '';
+      panel.style.left       = '';
+      panel.style.top        = '';
+      panel.style.width      = '';
+      panel.style.visibility = '';
+    });
+
+    if (callback) callback();
+  }, 800);
+}
+
+/* ═══════════════════════════════════════════
+   TOAST
+   ═══════════════════════════════════════════ */
+function showToast(message, type = '') {
+  const toast   = document.getElementById('toast');
+  toast.textContent = message;
+  toast.className   = `toast ${type} show`;
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(() => { toast.className = 'toast'; }, 3500);
+}
+</script>
+</body>
+</html>
